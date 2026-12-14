@@ -159,7 +159,7 @@
             <div class="symbol">V</div>
             <div class="label">Voltage</div>
             <div>
-                <span class="value" id="voltage">230.0</span>
+                <span class="value" id="voltage">230.4</span>
                 <span class="unit">V</span>
             </div>
         </section>
@@ -168,7 +168,7 @@
             <div class="symbol">I</div>
             <div class="label">Current</div>
             <div>
-                <span class="value" id="current">0.450</span>
+                <span class="value" id="current">0.22</span>
                 <span class="unit">A</span>
             </div>
         </section>
@@ -177,7 +177,7 @@
             <div class="symbol">P</div>
             <div class="label">Power</div>
             <div>
-                <span class="value" id="power">99.4</span>
+                <span class="value" id="power">50.7</span>
                 <span class="unit">W</span>
             </div>
         </section>
@@ -186,7 +186,7 @@
             <div class="symbol">PF</div>
             <div class="label">Power Factor</div>
             <div>
-                <span class="value" id="pf">0.96</span>
+                <span class="value" id="pf">1.00</span>
             </div>
         </section>
 
@@ -214,40 +214,49 @@
 
 <script>
 
-    let energy = 0.125;
-    let lastUpdate = Date.now();
-    let previousPower = 230 * 0.45 * 0.96;
+    const readings = [
+        { voltage: 230.4, current: 0.22, power: 50.7 },
+        { voltage: 229.8, current: 0.25, power: 57.5 },
+        { voltage: 231.2, current: 0.30, power: 69.4 },
+        { voltage: 230.6, current: 0.28, power: 64.6 },
+        { voltage: 232.1, current: 0.35, power: 81.2 },
+        { voltage: 229.5, current: 0.32, power: 73.4 },
+        { voltage: 231.0, current: 0.40, power: 92.4 }
+    ];
 
-    function random(min, max) {
-        return min + Math.random() * (max - min);
-    }
+    const frequencies = [
+        50.0, 50.0, 49.9, 50.0, 50.1, 50.0, 49.9
+    ];
+
+    let index = 0;
+    let energy = 0.125;
+    let previousPower = 0;
+    let lastUpdate = performance.now();
 
     function updateValues() {
 
-        const now = Date.now();
+        const now = performance.now();
         const elapsedSeconds = (now - lastUpdate) / 1000;
 
-        // Accumulate energy consumption in kWh
+        // Accumulate energy consumption
         energy += (previousPower * elapsedSeconds) / 3600000;
 
-        // Generate electrical readings
-        const voltage = Number(random(229, 231).toFixed(1));
+        const reading = readings[index];
 
-        const current = Number(random(0.44, 0.46).toFixed(3));
+        const voltage = reading.voltage;
+        const current = reading.current;
+        const power = reading.power;
 
-        const pf = Number(random(0.95, 0.97).toFixed(2));
+        // Calculate power factor
+        const pf = Math.min(1, power / (voltage * current));
 
-        const frequency = random(49.9, 50.1);
+        const frequency = frequencies[index];
 
-        // Calculate real power
-        const power = voltage * current * pf;
-
-        // Display readings
         document.getElementById("voltage").textContent =
             voltage.toFixed(1);
 
         document.getElementById("current").textContent =
-            current.toFixed(3);
+            current.toFixed(2);
 
         document.getElementById("power").textContent =
             power.toFixed(1);
@@ -263,6 +272,9 @@
 
         previousPower = power;
         lastUpdate = now;
+
+        // Return to the first reading after the last reading
+        index = (index + 1) % readings.length;
     }
 
     updateValues();
