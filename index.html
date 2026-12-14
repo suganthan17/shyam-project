@@ -8,7 +8,6 @@
 </style></head><body><main>
 <header><div><div class="tag">POWER MONITORING SYSTEM</div><h1>Energy Monitoring Dashboard</h1><p>Electrical parameter monitoring · ESP32 / PZEM demo</p></div><div class="status"><span class="dot"></span>Simulation active</div></header>
 <div class="grid" id="grid"></div>
-<div class="foot"><span>Auto refresh: every 3 seconds · Simulated data, not sensor readings</span><span>Last updated: <span id="time">—</span></span></div>
 </main><script>
 const parameters = [
  {name:'Voltage',symbol:'V',unit:'V',base:230,variation:1,decimals:1},
@@ -27,5 +26,5 @@ function updateValues(){
  document.getElementById('time').textContent=new Date().toLocaleTimeString();
 }
 updateValues();
-setInterval(updateValues,3000);
+setInterval(updateValues,1500);
 </script></body></html>
