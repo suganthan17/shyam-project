@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Monitoring Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{max-width:1100px;margin:auto;padding:48px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:clamp(24px,4vw,36px);margin:8px 0}p{color:#94a3b8;margin:6px 0}.tag{font-size:12px;letter-spacing:2px;color:#5eead4;font-weight:700}.status{border:1px solid #28574f;background:#102d2c;color:#5eead4;border-radius:24px;padding:9px 15px;font-size:13px}.dot{display:inline-block;width:8px;height:8px;background:#5eead4;border-radius:50%;margin-right:8px;animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.35}}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:#131e30;border:1px solid #26354b;border-radius:16px;padding:26px;min-height:180px}.label{color:#a9b8cc;font-size:15px}.symbol{color:#5eead4;font-size:22px;margin-bottom:18px}.value{font-size:clamp(30px,4vw,42px);font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums}.unit{font-size:16px;color:#94a3b8;margin-left:6px}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:24px;font-size:13px;color:#94a3b8}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.card{padding:18px;min-height:150px}main{padding:28px 16px}}@media(max-width:350px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><div class="tag">POWER MONITORING SYSTEM</div><h1>Energy Monitoring Dashboard</h1><p>Electrical parameter monitoring · ESP32 / PZEM demo</p></div><div class="status"><span class="dot"></span>Simulation active</div></header>
+<div class="grid" id="grid"></div>
+<div class="foot"><span>Auto refresh: every 3 seconds · Simulated data, not sensor readings</span><span>Last updated: <span id="time">—</span></span></div>
+</main><script>
+const parameters = [
+ {name:'Voltage',symbol:'V',unit:'V',base:230,variation:1,decimals:1},
+ {name:'Current',symbol:'I',unit:'A',base:0.45,variation:0.01,decimals:2},
+ {name:'Power',symbol:'P',unit:'W',base:100,variation:1,decimals:0},
+ {name:'Power Factor',symbol:'PF',unit:'',base:0.96,variation:0.01,decimals:2},
+ {name:'Energy',symbol:'E',unit:'kWh',base:0.125,variation:0.001,decimals:3},
+ {name:'Frequency',symbol:'F',unit:'Hz',base:50,variation:1,decimals:1}
+];
+document.getElementById('grid').innerHTML = parameters.map((p,i)=>`<section class="card"><div class="symbol">${p.symbol}</div><div class="label">${p.name}</div><div><span class="value" id="value-${i}">${p.base.toFixed(p.decimals)}</span><span class="unit">${p.unit}</span></div></section>`).join('');
+function updateValues(){
+ parameters.forEach((p,i)=>{
+  const value = p.base + (Math.random()*2-1)*p.variation;
+  document.getElementById(`value-${i}`).textContent=value.toFixed(p.decimals);
+ });
+ document.getElementById('time').textContent=new Date().toLocaleTimeString();
+}
+updateValues();
+setInterval(updateValues,3000);
+</script></body></html>
