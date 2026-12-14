@@ -1,30 +1,305 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Energy Monitoring Dashboard</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef4ff;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{max-width:1100px;margin:auto;padding:48px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:32px}h1{font-size:clamp(24px,4vw,36px);margin:8px 0}p{color:#94a3b8;margin:6px 0}.tag{font-size:12px;letter-spacing:2px;color:#5eead4;font-weight:700}.status{border:1px solid #28574f;background:#102d2c;color:#5eead4;border-radius:24px;padding:9px 15px;font-size:13px}.dot{display:inline-block;width:8px;height:8px;background:#5eead4;border-radius:50%;margin-right:8px;animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.35}}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:#131e30;border:1px solid #26354b;border-radius:16px;padding:26px;min-height:180px}.label{color:#a9b8cc;font-size:15px}.symbol{color:#5eead4;font-size:22px;margin-bottom:18px}.value{font-size:clamp(30px,4vw,42px);font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums}.unit{font-size:16px;color:#94a3b8;margin-left:6px}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:24px;font-size:13px;color:#94a3b8}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.card{padding:18px;min-height:150px}main{padding:28px 16px}}@media(max-width:350px){.grid{grid-template-columns:1fr}}
-</style></head><body><main>
-<header><div><div class="tag">POWER MONITORING SYSTEM</div><h1>Energy Monitoring Dashboard</h1><p>Electrical parameter monitoring · ESP32 / PZEM demo</p></div><div class="status"><span class="dot"></span>Simulation active</div></header>
-<div class="grid" id="grid"></div>
-</main><script>
-const parameters = [
- {name:'Voltage',symbol:'V',unit:'V',base:230,variation:1,decimals:1},
- {name:'Current',symbol:'I',unit:'A',base:0.45,variation:0.01,decimals:2},
- {name:'Power',symbol:'P',unit:'W',base:100,variation:1,decimals:0},
- {name:'Power Factor',symbol:'PF',unit:'',base:0.96,variation:0.01,decimals:2},
- {name:'Energy',symbol:'E',unit:'kWh',base:0.125,variation:0.001,decimals:3},
- {name:'Frequency',symbol:'F',unit:'Hz',base:50,variation:1,decimals:1}
-];
-document.getElementById('grid').innerHTML = parameters.map((p,i)=>`<section class="card"><div class="symbol">${p.symbol}</div><div class="label">${p.name}</div><div><span class="value" id="value-${i}">${p.base.toFixed(p.decimals)}</span><span class="unit">${p.unit}</span></div></section>`).join('');
-function updateValues(){
- parameters.forEach((p,i)=>{
-  const value = p.base + (Math.random()*2-1)*p.variation;
-  document.getElementById(`value-${i}`).textContent=value.toFixed(p.decimals);
- });
- document.getElementById('time').textContent=new Date().toLocaleTimeString();
-}
-updateValues();
-setInterval(updateValues,1500);
-</script></body></html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Monitoring Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b1220;
+            color: #eef4ff;
+            font-family: system-ui, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 48px 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: clamp(24px, 4vw, 36px);
+            margin: 8px 0;
+        }
+
+        p {
+            color: #94a3b8;
+            margin: 6px 0;
+        }
+
+        .tag {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #5eead4;
+            font-weight: 700;
+        }
+
+        .status {
+            border: 1px solid #28574f;
+            background: #102d2c;
+            color: #5eead4;
+            border-radius: 24px;
+            padding: 9px 15px;
+            font-size: 13px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #5eead4;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            background: #131e30;
+            border: 1px solid #26354b;
+            border-radius: 16px;
+            padding: 26px;
+            min-height: 180px;
+        }
+
+        .label {
+            color: #a9b8cc;
+            font-size: 15px;
+        }
+
+        .symbol {
+            color: #5eead4;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .value {
+            font-size: clamp(26px, 4vw, 40px);
+            font-weight: 650;
+            letter-spacing: -1px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .unit {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-left: 6px;
+        }
+
+        .foot {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 700px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .card {
+                padding: 18px;
+                min-height: 150px;
+            }
+
+            main {
+                padding: 28px 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+        <div>
+            <div class="tag">POWER MONITORING SYSTEM</div>
+            <h1>Energy Monitoring Dashboard</h1>
+            <p>Electrical Parameter Monitoring · ESP32 / PZEM Demo</p>
+        </div>
+
+        <div class="status">
+            <span class="dot"></span>
+            Simulation Active
+        </div>
+    </header>
+
+    <div class="grid">
+
+        <section class="card">
+            <div class="symbol">V</div>
+            <div class="label">Voltage</div>
+            <div>
+                <span class="value" id="voltage">230.0</span>
+                <span class="unit">V</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="symbol">I</div>
+            <div class="label">Current</div>
+            <div>
+                <span class="value" id="current">0.450</span>
+                <span class="unit">A</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="symbol">P</div>
+            <div class="label">Power</div>
+            <div>
+                <span class="value" id="power">99.4</span>
+                <span class="unit">W</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="symbol">PF</div>
+            <div class="label">Power Factor</div>
+            <div>
+                <span class="value" id="pf">0.96</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="symbol">E</div>
+            <div class="label">Energy</div>
+            <div>
+                <span class="value" id="energy">0.125000</span>
+                <span class="unit">kWh</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="symbol">F</div>
+            <div class="label">Frequency</div>
+            <div>
+                <span class="value" id="frequency">50.0</span>
+                <span class="unit">Hz</span>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="foot">
+        <span>Automatic refresh every 2 seconds</span>
+        <span>Last updated: <span id="time">--</span></span>
+    </div>
+
+</main>
+
+<script>
+
+    // Initial energy in kWh
+    let energy = 0.125;
+
+    // Previous reading time and power
+    let lastUpdate = Date.now();
+    let previousPower = 230 * 0.45 * 0.96;
+
+    // Generate random value within a range
+    function random(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function updateValues() {
+
+        const now = Date.now();
+
+        // Actual elapsed time in seconds
+        const elapsedSeconds = (now - lastUpdate) / 1000;
+
+        // Accumulate energy consumed since previous reading
+        energy += (previousPower * elapsedSeconds) / 3600000;
+
+        // Voltage: 229 to 231 V
+        const voltage = Number(random(229, 231).toFixed(1));
+
+        // Current: 0.44 to 0.46 A
+        const current = Number(random(0.44, 0.46).toFixed(3));
+
+        // Power Factor: 0.95 to 0.97
+        const pf = Number(random(0.95, 0.97).toFixed(2));
+
+        // Calculate real power in watts
+        const power = voltage * current * pf;
+
+        // Frequency: 49.9 to 50.1 Hz
+        const frequency = random(49.9, 50.1);
+
+        // Update dashboard readings
+        document.getElementById("voltage").textContent =
+            voltage.toFixed(1);
+
+        document.getElementById("current").textContent =
+            current.toFixed(3);
+
+        document.getElementById("power").textContent =
+            power.toFixed(1);
+
+        document.getElementById("pf").textContent =
+            pf.toFixed(2);
+
+        document.getElementById("energy").textContent =
+            energy.toFixed(6);
+
+        document.getElementById("frequency").textContent =
+            frequency.toFixed(1);
+
+        document.getElementById("time").textContent =
+            new Date(now).toLocaleTimeString();
+
+        previousPower = power;
+        lastUpdate = now;
+    }
+
+    // Initial reading
+    updateValues();
+
+    // Update every 2 seconds
+    setInterval(updateValues, 2000);
+
+</script>
+
+</body>
+</html>
